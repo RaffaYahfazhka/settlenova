@@ -56,7 +56,7 @@ export function ReconciliationTerminal({ initialCases, initialAudit, summary }: 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D4621A]">Admin portal rekonsiliasi · data simulasi</p>
-          <h2 id="terminal-title" className="mt-1 text-3xl font-extrabold text-[#2A1A0E]">Terminal operator Settlenova</h2>
+          <h2 id="terminal-title" className="mt-1 text-3xl font-extrabold text-[#2A1A0E]">Dashboard rekonsiliasi Settlenova</h2>
           <p className="mt-1 text-[#2A1A0E]/70">Backend: simulation. Agent memberi rekomendasi, manusia memutuskan pengecualian.</p>
         </div>
         <span className="rounded-full bg-white px-3 py-2 text-sm font-bold text-[#2A1A0E]">Backend: simulation</span>
