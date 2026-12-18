@@ -18,14 +18,15 @@ const filters: Array<{ id: Filter; label: string }> = [
   { id: 'problem', label: 'Bermasalah' },
 ];
 
-export function ReconciliationTerminal({ initialCases, initialAudit, summary }: {
+export function ReconciliationTerminal({ initialCases, initialAudit, summary, initialQuery = '' }: {
   initialCases: SettlementCase[];
   initialAudit: AuditEntry[];
   summary: { proofIn: number; matched: number; totalTx: number; matchedTx: number };
+  initialQuery?: string;
 }) {
   const [cases, setCases] = useState(initialCases);
   const [audit, setAudit] = useState(initialAudit);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const [filter, setFilter] = useState<Filter>('all');
   const [selectedId, setSelectedId] = useState('TXN-2842');
   const [announce, setAnnounce] = useState('');
@@ -52,50 +53,46 @@ export function ReconciliationTerminal({ initialCases, initialAudit, summary }: 
   }
 
   return (
-    <section aria-labelledby="terminal-title" className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D4621A]">Dashboard rekonsiliasi · data simulasi</p>
-          <h1 id="terminal-title" className="mt-2 text-3xl font-extrabold leading-tight text-[#2A1A0E] sm:text-4xl">Settlenova</h1>
-          <p className="mt-2 leading-relaxed text-[#2A1A0E]/70">Agent memberi rekomendasi, manusia memutuskan pengecualian. Backend: simulation.</p>
+    <section aria-labelledby="terminal-title" className="pb-12">
+      <div className="bg-[#F7D9A8]">
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-8 sm:px-6 sm:pt-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D4621A]">Dashboard rekonsiliasi · data simulasi</p>
+              <h1 id="terminal-title" className="mt-2 text-3xl font-extrabold leading-tight text-[#2A1A0E] sm:text-4xl">Settlement yang perlu diputuskan</h1>
+              <p className="mt-2 leading-relaxed text-[#2A1A0E]/70">Agent memberi rekomendasi, manusia memutuskan pengecualian. Backend: simulation.</p>
+            </div>
+            <span className="inline-flex min-h-11 items-center rounded-full bg-white px-4 py-2 text-sm font-bold text-[#D4621A]">{open.length} kasus terbuka</span>
+          </div>
+          <label className="mt-6 flex max-w-3xl items-center gap-2 rounded-full bg-white p-1.5 shadow-[0_10px_30px_rgba(42,26,14,0.12)]">
+            <SearchIcon className="ml-3 h-5 w-5 shrink-0 text-[#D4621A]" />
+            <span className="sr-only">Cari transaksi</span>
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari ID transaksi, metode, referensi…" className="min-h-11 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-[#2A1A0E]/50" />
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter status">
+            {filters.map((f) => (
+              <button key={f.id} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id} className={`min-h-11 rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-[#D4621A] ${filter === f.id ? 'bg-[#2A1A0E] text-[#FEF3E2]' : 'bg-white text-[#2A1A0E]'}`}>{f.label}</button>
+            ))}
+          </div>
         </div>
-        <span className="inline-flex min-h-11 items-center rounded-full border border-[#D4621A]/30 bg-white px-4 py-2 text-sm font-bold text-[#D4621A]">{open.length} kasus terbuka</span>
       </div>
 
-      <Card className="mt-6 p-4 sm:p-6">
-        <div className="grid gap-3 md:grid-cols-3 md:items-stretch">
-          <div className="rounded-2xl px-2 py-3 md:px-4"><p className="text-xs font-bold uppercase tracking-wide text-[#2A1A0E]/60">Bukti pembayaran masuk</p><p className="mt-1 font-mono text-2xl font-bold tabular-nums">{idr(summary.proofIn)}</p><p className="text-sm text-[#2A1A0E]/60">{summary.totalTx.toLocaleString('id-ID')} transaksi</p></div>
-          <div className="rounded-2xl bg-[#FEF3E2] px-4 py-3 ring-1 ring-[#F4AE52]/60"><p className="text-xs font-bold uppercase tracking-wide text-[#D4621A]">Delta selisih</p><p className="font-mono text-2xl font-extrabold tabular-nums text-[#D4621A]">{idr(Math.max(delta, 0))}</p><p className="text-sm text-[#2A1A0E]/70">{open.length} kasus terbuka di antrean contoh</p></div>
-          <div className="rounded-2xl px-2 py-3 md:px-4"><p className="text-xs font-bold uppercase tracking-wide text-[#2A1A0E]/60">SEP-24 / on-chain cocok</p><p className="mt-1 font-mono text-2xl font-bold tabular-nums">{idr(summary.matched)}</p><p className="text-sm text-[#2A1A0E]/60">{summary.matchedTx.toLocaleString('id-ID')} transaksi cocok</p></div>
-        </div>
-      </Card>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <dl className="relative z-10 -mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-[#2A1A0E]/10 bg-[#2A1A0E]/10 shadow-[0_16px_40px_rgba(42,26,14,0.12)] lg:grid-cols-4">
+        <div className="bg-white px-4 py-4 sm:px-5"><dt className="text-xs font-bold uppercase tracking-wide text-[#2A1A0E]/60">Bukti pembayaran masuk</dt><dd className="mt-1 font-mono text-base font-extrabold tabular-nums min-[420px]:text-xl sm:text-2xl">{idr(summary.proofIn)}</dd><dd className="text-sm text-[#2A1A0E]/60">{summary.totalTx.toLocaleString('id-ID')} transaksi</dd></div>
+        <div className="bg-[#FEF3E2] px-4 py-4 sm:px-5"><dt className="text-xs font-bold uppercase tracking-wide text-[#D4621A]">Delta selisih</dt><dd className="mt-1 font-mono text-xl font-extrabold tabular-nums text-[#D4621A] sm:text-2xl">{idr(Math.max(delta, 0))}</dd><dd className="text-sm text-[#2A1A0E]/70">{open.length} kasus terbuka di antrean contoh</dd></div>
+        <div className="bg-white px-4 py-4 sm:px-5"><dt className="text-xs font-bold uppercase tracking-wide text-[#2A1A0E]/60">SEP-24 / on-chain cocok</dt><dd className="mt-1 font-mono text-base font-extrabold tabular-nums min-[420px]:text-xl sm:text-2xl">{idr(summary.matched)}</dd><dd className="text-sm text-[#2A1A0E]/60">{summary.matchedTx.toLocaleString('id-ID')} transaksi cocok</dd></div>
+        <div className="bg-white px-4 py-4 sm:px-5"><dt className="text-xs font-bold uppercase tracking-wide text-[#2A1A0E]/60">Close readiness</dt><dd className="mt-1 font-mono text-base font-extrabold tabular-nums min-[420px]:text-xl sm:text-2xl">{closeReadiness.toFixed(1).replace('.', ',')}%</dd><div className="mt-2 h-2 overflow-hidden rounded-full bg-[#FEF3E2]" role="progressbar" aria-valuenow={Math.round(closeReadiness)} aria-valuemin={0} aria-valuemax={100} aria-label="Close readiness"><div className="h-full rounded-full bg-[#D4621A]" style={{ width: `${closeReadiness}%` }} /></div></div>
+      </dl>
 
-      <div className="mt-4 grid items-stretch gap-4 sm:grid-cols-3">
+      <div className="mt-4 grid items-stretch gap-4 sm:grid-cols-2">
         <KpiCard label="Aging exceptions" value={`${aging[0]} / ${aging[1]} / ${aging[2]}`} note="<1 jam / 1–4 jam / >4 jam menunggu" />
-        <KpiCard label="Value at risk" value={idr(valueAtRisk)} note="Nilai kasus review dan bermasalah di antrean contoh" />
-        <div className="rounded-3xl border border-[#2A1A0E]/10 bg-white p-5 shadow-[0_10px_30px_rgba(42,26,14,0.06)]">
-          <p className="text-xs font-bold uppercase tracking-wide text-[#2A1A0E]/60">Close readiness</p>
-          <p className="mt-2 font-mono text-2xl font-bold tabular-nums">{closeReadiness.toFixed(1).replace('.', ',')}%</p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#FEF3E2]" role="progressbar" aria-valuenow={Math.round(closeReadiness)} aria-valuemin={0} aria-valuemax={100} aria-label="Close readiness">
-            <div className="h-full rounded-full bg-[#D4621A]" style={{ width: `${closeReadiness}%` }} />
-          </div>
-          <p className="mt-2 text-sm text-[#2A1A0E]/70">Belum tutup buku selama pengecualian kritis terbuka.</p>
-        </div>
+        <KpiCard label="Value at risk" value={idr(valueAtRisk)} note="Nilai kasus review dan bermasalah di antrean contoh. Belum tutup buku selama pengecualian kritis terbuka." />
       </div>
 
       <div className="mt-6 grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Card className="p-4 sm:p-5 lg:sticky lg:top-32">
           <div className="flex items-baseline justify-between gap-3"><h2 className="text-lg font-extrabold">Work queue</h2><span className="text-sm font-bold text-[#2A1A0E]/60">{visible.length} kasus</span></div>
-          <label className="mt-4 flex min-h-11 items-center gap-2 rounded-full border border-[#2A1A0E]/15 bg-[#FEF3E2] px-4">
-            <SearchIcon className="h-5 w-5 shrink-0 text-[#D4621A]" />
-            <span className="sr-only">Cari transaksi</span>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari ID, metode, referensi…" className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-[#2A1A0E]/50" />
-          </label>
-          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter status">
-            {filters.map((f) => (
-              <button key={f.id} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id} className={`min-h-11 rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-[#D4621A] ${filter === f.id ? 'bg-[#2A1A0E] text-[#FEF3E2]' : 'bg-[#FEF3E2] text-[#2A1A0E]'}`}>{f.label}</button>
-            ))}
-          </div>
           <ul className="mt-4 divide-y divide-[#2A1A0E]/10">
             {visible.map((c) => (
               <li key={c.id}>
@@ -154,7 +151,9 @@ export function ReconciliationTerminal({ initialCases, initialAudit, summary }: 
             <p aria-live="polite" className="sr-only">{announce}</p>
           </Card>
 
-          <Card className="p-4 sm:p-6">
+        </div>
+      </div>
+      <Card className="mt-5 p-4 sm:p-6">
             <h3 className="flex items-center gap-2 text-lg font-extrabold"><ClockIcon className="h-5 w-5 text-[#D4621A]" />Audit trail</h3>
             <ul className="mt-3 grid gap-2" aria-live="polite">
               {audit.slice(0, 6).map((a) => (
@@ -165,7 +164,6 @@ export function ReconciliationTerminal({ initialCases, initialAudit, summary }: 
             </ul>
             <p className="mt-3 flex items-center gap-2 text-sm text-[#2A1A0E]/70"><AlertIcon className="h-4 w-4 text-[#D4621A]" />Setiap keputusan mencatat bukti, delta, confidence, rekomendasi, dan keputusan manusia.</p>
           </Card>
-        </div>
       </div>
     </section>
   );

@@ -1,2 +1,5 @@
 import { DashboardContainer } from '@/containers/dashboard/dashboard-container';
-export default function Page(){return <DashboardContainer/>;}
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q } = await searchParams;
+  return <DashboardContainer initialQuery={q ?? ''} />;
+}

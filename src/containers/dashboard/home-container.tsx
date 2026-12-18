@@ -2,8 +2,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { site } from '@/config/site';
 import { Card } from '@/components/ui/card';
-import { ArrowIcon, CheckIcon, DocIcon, LayersIcon, ShieldIcon } from '@/components/icons';
-
+import { StatusBadge } from '@/components/ui/badge';
+import { ArrowIcon, CheckIcon, DocIcon, LayersIcon, SearchIcon, ShieldIcon } from '@/components/icons';
+import { initialCases, summary } from '@/features/reconciliation/data';
+import { age, idr } from '@/lib/format';
 
 const features = [
   { icon: CheckIcon, title: 'Instant Proof Matching', text: 'Automatically cross-checks incoming bank receipts and payment proofs against on-chain Stellar transactions to flag discrepancies early.' },
@@ -18,31 +20,86 @@ const weeks = [
   ['Minggu 4', 'Uji pengguna, review keamanan dan privasi, demo testnet, dokumentasi, laporan publik.'],
 ];
 
+const matched = initialCases.filter((c) => c.status === 'matched');
+const exceptions = initialCases.filter((c) => c.status === 'review' || c.status === 'problem').sort((a, b) => b.ageMin - a.ageMin);
+const kpis = [
+  { label: 'Transaksi cocok', value: summary.matchedTx.toLocaleString('id-ID'), note: `dari ${summary.totalTx.toLocaleString('id-ID')} transaksi contoh` },
+  { label: 'Perlu review', value: String(initialCases.filter((c) => c.status === 'review').length), note: 'kasus contoh menunggu manusia' },
+  { label: 'Bermasalah', value: String(initialCases.filter((c) => c.status === 'problem').length), note: 'bukti dobel dan kurang bayar' },
+  { label: 'Close readiness', value: '93,2%', note: 'belum tutup buku, pengecualian terbuka' },
+];
+
+function CaseRows({ cases }: { cases: typeof initialCases }) {
+  return (
+    <ul className="mt-2 divide-y divide-[#2A1A0E]/10">
+      {cases.map((c) => (
+        <li key={c.id}>
+          <Link href="/dashboard" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-2xl px-3 py-3 hover:bg-[#FEF3E2] focus-visible:outline-2 focus-visible:outline-[#D4621A]">
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-mono text-sm font-bold tabular-nums">{c.id}</span>
+              <span className="text-sm text-[#2A1A0E]/70">{c.method}</span>
+              <span className="font-mono text-sm font-bold tabular-nums">{idr(c.amountIdr)}</span>
+            </span>
+            <StatusBadge status={c.status} />
+            <span className="col-span-2 truncate text-sm text-[#2A1A0E]/60">{c.reason} · menunggu {age(c.ageMin)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function HomeContainer() {
   return (
     <>
-      <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 pb-4 pt-10 sm:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-16">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#D4621A]">{site.tagline}</p>
-          <h1 className="mt-3 text-4xl font-extrabold leading-[1.05] tracking-tight text-[#2A1A0E] sm:text-6xl">{site.hero}</h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[#2A1A0E]/75">{site.description}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#D4621A] px-5 py-3 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A1A0E]">Buka dashboard rekonsiliasi <ArrowIcon className="h-4 w-4" /></Link>
-            <span className="inline-flex min-h-11 items-center rounded-full bg-white px-5 py-3 text-sm font-bold text-[#2A1A0E]">Bayar per transaksi terekonsiliasi, bukan per seat</span>
+      <section className="bg-[#F7D9A8]">
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:pt-14">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#D4621A]">{site.tagline}</p>
+            <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-[#2A1A0E] sm:text-5xl">{site.hero}</h1>
+            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[#2A1A0E]/75">{site.description}</p>
+            <form action="/dashboard" className="mt-6 flex max-w-2xl items-center gap-2 rounded-full bg-white p-1.5 shadow-[0_10px_30px_rgba(42,26,14,0.12)]">
+              <SearchIcon className="ml-3 h-5 w-5 shrink-0 text-[#D4621A]" />
+              <label className="sr-only" htmlFor="landing-search">Cari ID transaksi, metode, atau referensi</label>
+              <input id="landing-search" name="q" placeholder="Cari ID transaksi, metode, atau referensi…" className="min-h-11 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-[#2A1A0E]/50" />
+              <button type="submit" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#D4621A] px-5 py-2.5 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A1A0E]">Cek di dashboard <ArrowIcon className="h-4 w-4" /></button>
+            </form>
+            <p className="mt-3 text-sm font-bold text-[#2A1A0E]/70">Bayar per transaksi terekonsiliasi, bukan per seat. Data contoh, backend simulation.</p>
           </div>
-        </div>
-        <div className="rounded-3xl border border-[#2A1A0E] bg-[#2A1A0E] p-5 text-[#FEF3E2] shadow-[0_10px_30px_rgba(42,26,14,0.18)]">
-          <Image src="/settlenova-mark.svg" alt="Settlenova eagle logo" width={420} height={184} priority className="mx-auto h-auto w-full max-w-sm rounded-2xl bg-[#FEF3E2] p-4" />
-          <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
-            <div><dt className="text-xs text-[#FEF3E2]/70">Transaksi contoh</dt><dd className="font-mono text-xl font-bold tabular-nums">1.284</dd></div>
-            <div><dt className="text-xs text-[#FEF3E2]/70">Otomatis cocok</dt><dd className="font-mono text-xl font-bold tabular-nums">93,2%</dd></div>
-            <div><dt className="text-xs text-[#FEF3E2]/70">Dana user</dt><dd className="font-mono text-xl font-bold tabular-nums">Tidak dipegang</dd></div>
-          </dl>
-          <p className="mt-4 text-sm text-[#FEF3E2]/80">Angka contoh dari data simulasi. Kasus ragu selalu diputuskan manusia.</p>
+          <Image src="/settlenova-mark.svg" alt="Settlenova eagle logo" width={420} height={184} priority className="mx-auto hidden h-auto w-full max-w-sm lg:block" />
         </div>
       </section>
 
-      <section aria-label="Fitur utama" className="mx-auto grid max-w-7xl gap-4 px-4 py-6 sm:px-6 md:grid-cols-3">
+      <section aria-label="Ringkasan rekonsiliasi contoh" className="mx-auto max-w-7xl px-4 sm:px-6">
+        <dl className="relative z-10 -mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-[#2A1A0E]/10 bg-[#2A1A0E]/10 shadow-[0_16px_40px_rgba(42,26,14,0.12)] lg:grid-cols-4">
+          {kpis.map((k) => (
+            <div key={k.label} className="bg-white px-5 py-4">
+              <dt className="text-xs font-bold uppercase tracking-wide text-[#2A1A0E]/60">{k.label}</dt>
+              <dd className="mt-1 font-mono text-2xl font-extrabold tabular-nums">{k.value}</dd>
+              <dd className="mt-0.5 text-sm text-[#2A1A0E]/60">{k.note}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl items-start gap-5 px-4 py-8 sm:px-6 lg:grid-cols-2">
+        <Card className="p-4 sm:p-5">
+          <div className="flex items-baseline justify-between gap-3 px-3">
+            <h2 className="text-xl font-extrabold">Settlement terbaru</h2>
+            <Link href="/settlements" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#D4621A] focus-visible:outline-2 focus-visible:outline-[#D4621A]">Lihat semua <ArrowIcon className="h-4 w-4" /></Link>
+          </div>
+          <CaseRows cases={matched} />
+        </Card>
+        <Card className="p-4 sm:p-5">
+          <div className="flex items-baseline justify-between gap-3 px-3">
+            <h2 className="text-xl font-extrabold">Pengecualian aktif</h2>
+            <Link href="/exceptions" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-[#D4621A] focus-visible:outline-2 focus-visible:outline-[#D4621A]">Lihat semua <ArrowIcon className="h-4 w-4" /></Link>
+          </div>
+          <CaseRows cases={exceptions.slice(0, 4)} />
+        </Card>
+      </section>
+
+      <section aria-label="Fitur utama" className="mx-auto grid max-w-7xl gap-4 px-4 py-2 sm:px-6 md:grid-cols-3">
         {features.map((f) => (
           <Card key={f.title}>
             <f.icon className="h-7 w-7 text-[#D4621A]" />
@@ -64,7 +121,7 @@ export function HomeContainer() {
         </ol>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-4 px-4 py-8 sm:px-6 lg:grid-cols-2">
+      <section className="mx-auto grid max-w-7xl gap-4 px-4 pb-8 sm:px-6 lg:grid-cols-2">
         <Card>
           <h2 className="text-2xl font-extrabold">Celah ekosistem</h2>
           <p className="mt-3 leading-relaxed text-[#2A1A0E]/75">KailoPay, lolipay, dan AnchorCCTP membangun rel on-ramp dan off-ramp Rupiah ke Stellar. NaraLabs adalah infrastruktur pendukung untuk indexing dan decoding event Soroban plus webhook. Settlenova mengerjakan rekonsiliasi dan pengecualiannya: nominal beda, bukti buram atau dobel, transaksi nyangkut, dan laporan harian.</p>
@@ -79,7 +136,7 @@ export function HomeContainer() {
         </Card>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-12 pt-2 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
         <div className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-[#2A1A0E] p-6 text-[#FEF3E2] sm:p-8 md:flex-row md:items-center">
           <div>
             <h2 className="text-2xl font-extrabold">Lihat dashboard rekonsiliasinya</h2>
