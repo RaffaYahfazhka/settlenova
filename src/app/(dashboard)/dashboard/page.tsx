@@ -1,2 +1,2 @@
-import { HomeContainer } from '@/containers/dashboard/home-container';
-export default function Page(){return <HomeContainer/>;}
+import { DashboardContainer } from '@/containers/dashboard/dashboard-container';
+export default function Page(){return <DashboardContainer/>;}

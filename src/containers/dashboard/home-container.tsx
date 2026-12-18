@@ -3,8 +3,7 @@ import Link from 'next/link';
 import { site } from '@/config/site';
 import { Card } from '@/components/ui/card';
 import { ArrowIcon, CheckIcon, DocIcon, LayersIcon, ShieldIcon } from '@/components/icons';
-import { ReconciliationTerminal } from './reconciliation-terminal';
-import { getSettlementSnapshot } from '@/server/settlements/queries';
+
 
 const features = [
   { icon: CheckIcon, title: 'Instant Proof Matching', text: 'Automatically cross-checks incoming bank receipts and payment proofs against on-chain Stellar transactions to flag discrepancies early.' },
@@ -19,8 +18,7 @@ const weeks = [
   ['Minggu 4', 'Uji pengguna, review keamanan dan privasi, demo testnet, dokumentasi, laporan publik.'],
 ];
 
-export async function HomeContainer() {
-  const snap = await getSettlementSnapshot();
+export function HomeContainer() {
   return (
     <>
       <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 pb-4 pt-10 sm:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-16">
@@ -54,8 +52,6 @@ export async function HomeContainer() {
         ))}
       </section>
 
-      <ReconciliationTerminal initialCases={snap.cases} initialAudit={snap.audit} summary={snap.summary} />
-
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h2 className="text-3xl font-extrabold">Cara kerja</h2>
         <ol className="mt-5 grid gap-3 md:grid-cols-5">
@@ -81,6 +77,16 @@ export async function HomeContainer() {
           </ul>
           <p className="mt-4 text-sm leading-relaxed text-[#2A1A0E]/75">Budget: kompensasi dua developer $4.000, biaya develop $1.000 termasuk AI tooling $200. Scope 2 mainnet terbatas plus laporan publik. Scope 3 skala plus audit readiness dan independent security review.</p>
         </Card>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pb-12 pt-2 sm:px-6">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-3xl bg-[#2A1A0E] p-6 text-[#FEF3E2] sm:p-8 md:flex-row md:items-center">
+          <div>
+            <h2 className="text-2xl font-extrabold">Lihat dashboard rekonsiliasinya</h2>
+            <p className="mt-2 max-w-xl leading-relaxed text-[#FEF3E2]/80">Summary delta, work queue, detail kasus, keputusan manusia, dan audit trail ada di halaman dashboard terpisah. Data contoh, backend simulation.</p>
+          </div>
+          <Link href="/dashboard" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-[#D4621A] px-5 py-3 font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F4AE52]">Buka dashboard <ArrowIcon className="h-4 w-4" /></Link>
+        </div>
       </section>
     </>
   );
