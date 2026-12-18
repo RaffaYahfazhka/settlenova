@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --color-beige: #FEF3E2;
+  --color-gold: #F4AE52;
+  --color-orange: #D4621A;
+  --color-brown: #2A1A0E;
+}
+
+html { scroll-behavior: smooth; }
+body { background: #FEF3E2; color: #2A1A0E; font-family: var(--font-sans), system-ui, sans-serif; }
+::selection { background: #F4AE52; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,1 @@
+export function AlertIcon({className='h-5 w-5'}:{className?:string}){return (<svg className={className} viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d='M12 4L2 20h20L12 4zm0 6v5m0 3h.01'/></svg>);}

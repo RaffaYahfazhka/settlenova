@@ -1,0 +1,1 @@
+export function SearchIcon({className='h-5 w-5'}:{className?:string}){return (<svg className={className} viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'><path d='M11 5a6 6 0 104.2 10.2L20 20M11 8a3 3 0 100 6 3 3 0 000-6z'/></svg>);}

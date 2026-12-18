@@ -1,0 +1,3 @@
+import { getSettlementSnapshot } from '@/server/settlements/queries';
+import { Card } from '@/components/ui/card';
+export async function AuditContainer(){const s=await getSettlementSnapshot();return <section className='mx-auto max-w-7xl px-4 py-8 sm:px-6'><h1 className='text-3xl font-extrabold'>Audit trail</h1><p className='mt-2 text-[#2A1A0E]/70'>Data simulasi. Setiap keputusan mencatat bukti, delta, confidence, rekomendasi, dan keputusan manusia.</p><Card className='mt-6'><ul className='grid gap-2'>{s.audit.map(a=><li key={a.id} className='flex flex-wrap justify-between gap-2 rounded-2xl bg-[#FEF3E2] px-4 py-3 text-sm'><span>{a.text}</span><span className='font-mono text-xs tabular-nums text-[#2A1A0E]/60'>{a.time}</span></li>)}</ul></Card></section>;}

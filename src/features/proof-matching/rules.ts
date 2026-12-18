@@ -1,0 +1,1 @@
+export const decisionRules=['Cocok otomatis hanya bila nominal, referensi, waktu, dan bukti on-chain selaras','Nominal beda, bukti buram atau dobel, referensi hilang, dan transaksi nyangkut masuk pengecualian','Pengecualian diputuskan manusia, agent memberi rekomendasi dan alasan'];
