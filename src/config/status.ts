@@ -1,2 +1,38 @@
 import type { SettlementStatus } from '@/types/settlement';
-export const statusMeta:Record<SettlementStatus,{label:string;className:string}>={matched:{label:'Cocok',className:'bg-emerald-100 text-emerald-900 border-emerald-300'},review:{label:'Perlu review',className:'bg-amber-100 text-amber-950 border-amber-300'},problem:{label:'Bermasalah',className:'bg-red-100 text-red-900 border-red-300'},approved:{label:'Disetujui manusia',className:'bg-emerald-200 text-emerald-950 border-emerald-400'},rejected:{label:'Ditolak',className:'bg-red-200 text-red-950 border-red-400'},proof_requested:{label:'Minta bukti ulang',className:'bg-orange-100 text-orange-950 border-orange-300'}};
+import { theme } from '@/config/theme';
+
+export const statusMeta: Record<
+  SettlementStatus,
+  { label: string; dot: string; className: string }
+> = {
+  matched: {
+    label: 'Cocok',
+    dot: theme.acid,
+    className: 'bg-[#eef4d4] text-[#283308] border-[#d6e49c]',
+  },
+  review: {
+    label: 'Perlu review',
+    dot: theme.amber,
+    className: 'bg-[#f7ece0] text-[#5e3811] border-[#ebd2b7]',
+  },
+  problem: {
+    label: 'Bermasalah',
+    dot: theme.problem,
+    className: 'bg-[#f9e5e6] text-[#6d1f23] border-[#ecc2c4]',
+  },
+  approved: {
+    label: 'Disetujui manusia',
+    dot: theme.matched,
+    className: 'bg-[#e3f3eb] text-[#124d31] border-[#bce0ce]',
+  },
+  rejected: {
+    label: 'Ditolak',
+    dot: theme.problem,
+    className: 'bg-[#f5d8da] text-[#611a1e] border-[#e6b3b6]',
+  },
+  proof_requested: {
+    label: 'Minta bukti ulang',
+    dot: theme.warn,
+    className: 'bg-[#f8eadc] text-[#633610] border-[#e9c8a8]',
+  },
+};
